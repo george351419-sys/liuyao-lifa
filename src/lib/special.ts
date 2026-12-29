@@ -43,9 +43,9 @@ export function isAnDongCheck(
   const dayChonged = isDayPoCheck(branch, dayBranch);
   if (!dayChonged) return false;
   const monthScore = getMonthScore(branch, monthBranch);
-  const isMonthXK = isInXunKong(branch, dayXunKong);
+  const isDayXK = isInXunKong(branch, dayXunKong);
   // 满足条件1或3即可（被动爻生的条件在循环后再修正）
-  return monthScore > 0 || isMonthXK;
+  return monthScore > 0 || isDayXK;
 }
 
 // 主函数：遍历所有爻，设置特殊标注
@@ -66,11 +66,12 @@ export function detectSpecialFlags(yaos: YaoState[], ganzhi: GanZhi): void {
     if (!isMoving && dayChonged) {
       // 判断暗动
       const monthScore = getMonthScore(yaoBranch, monthBranch);
-      const isMonthXK = isInXunKong(yaoBranch, monthXunKong);
+      // 日辰冲爻时，判断该爻是否旬空必须使用日旬空；月旬空不能替代日旬空。
+      const isDayXK = isInXunKong(yaoBranch, dayXunKong);
       // 被动爻生：检查是否有动爻五行生该爻
       const beingShengByMoving = isBeingShengByMoving(yao, yaos);
 
-      if (monthScore > 0 || isMonthXK || beingShengByMoving) {
+      if (monthScore > 0 || isDayXK || beingShengByMoving) {
         yao.isHidden = true;
         yao.isDayPo = false;
       } else {

@@ -42,7 +42,7 @@ const METHODS: { value: DivinationMethod; label: string; tip: string }[] = [
   {
     value: 'number',
     label: '起数法',
-    tip: '输入两个任意整数，以空格分隔（如"25 7"）。第一个数 % 8 定下卦，第二个数 % 6 定上卦，当前时间分钟数定动爻。',
+    tip: '输入两个任意整数，以空格分隔（如"25 7"）。第一个数 % 8 定下卦，第二个数 % 8 定上卦，当前时间分钟数定动爻。',
   },
   {
     value: 'manual',
@@ -75,7 +75,7 @@ export function InputForm({ onSubmit, loading }: Props) {
     if ((method === 'modern' || method === 'ancient' || method === 'manual') && !/^[0-3]{6}$/.test(coinsInput)) {
       setError('请输入6位数字，每位0-3'); return;
     }
-    if (method === 'number' && !/^\d+\s+\d+$/.test(coinsInput.trim())) {
+    if (method === 'number' && /^-?\d+\s+-?\d+$/.test(coinsInput.trim()) === false) {
       setError('请输入两个整数，以空格分隔，例如：25 7'); return;
     }
     setError('');
@@ -91,8 +91,8 @@ export function InputForm({ onSubmit, loading }: Props) {
 
   function handleCoinsInput(val: string) {
     if (method === 'number') {
-      // 只允许数字和空格
-      const filtered = val.replace(/[^0-9 ]/g, '');
+      // 允许负整数，最终格式由提交校验保证
+      const filtered = val.replace(/[^0-9 -]/g, '');
       setCoinsInput(filtered);
     } else {
       // 只允许0-3的数字，最多6位
@@ -282,7 +282,7 @@ export function InputForm({ onSubmit, loading }: Props) {
             style={{ fontSize: 18, fontFamily: 'monospace', textAlign: 'center' }}
           />
           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, textAlign: 'center' }}>
-            第一个数 % 8 = 下卦，第二个数 % 6 = 上卦，当前分钟定动爻
+            第一个数 % 8 = 下卦，第二个数 % 8 = 上卦，当前分钟定动爻
           </div>
         </div>
       )}

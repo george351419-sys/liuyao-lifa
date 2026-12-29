@@ -34,17 +34,17 @@ function clampYaoType(n: number): YaoType {
 }
 
 // 起数法：输入字符串格式 "a b"，两个整数
-// a % 8 → 下卦序号（0-7），b % 6 → 上卦序号（0-5），当前分钟 % 6 + 1 → 动爻位置
-// 生成六爻：下卦三爻 + 上卦三爻，动爻位置设为老阳(3)，其余按序号奇偶确定阴阳
+// a % 8 → 下卦序号（0-7），b % 8 → 上卦序号（0-7），当前分钟 % 6 + 1 → 动爻位置
+// 生成六爻：下卦三爻 + 上卦三爻，动爻按原阴阳设为老阴/老阳，其余为少阴/少阳
 const TRIGRAM_LINES: [0|1, 0|1, 0|1][] = [
   [1, 1, 1], // 0: 乾
-  [1, 0, 0], // 1: 震
-  [0, 1, 0], // 2: 坎
-  [1, 0, 1], // 3: 艮  (实际纳甲顺序按文王八卦：乾兑离震巽坎艮坤)
-  [0, 0, 0], // 4: 坤
-  [0, 1, 1], // 5: 巽
-  [1, 0, 1], // 6: 坎(重)
-  [0, 0, 1], // 7: 艮
+  [1, 1, 0], // 1: 兑
+  [1, 0, 1], // 2: 离
+  [1, 0, 0], // 3: 震
+  [0, 1, 1], // 4: 巽
+  [0, 1, 0], // 5: 坎
+  [0, 0, 1], // 6: 艮
+  [0, 0, 0], // 7: 坤
 ];
 
 export function numberMethod(input: string, time: Date): YaoType[] {
@@ -52,7 +52,7 @@ export function numberMethod(input: string, time: Date): YaoType[] {
   const a = parseInt(parts[0] ?? '0', 10) || 0;
   const b = parseInt(parts[1] ?? '0', 10) || 0;
   const lowerIdx = ((a % 8) + 8) % 8;
-  const upperIdx = ((b % 6) + 6) % 6; // use mod 6 for upper
+  const upperIdx = ((b % 8) + 8) % 8;
   const dongYao = (time.getMinutes() % 6) + 1; // 1-6
 
   const lowerLines = TRIGRAM_LINES[lowerIdx];
@@ -61,7 +61,7 @@ export function numberMethod(input: string, time: Date): YaoType[] {
 
   const result: YaoType[] = allLines.map((line, i) => {
     const pos = i + 1; // 1-6
-    if (pos === dongYao) return 3; // 老阳（动爻）
+    if (pos === dongYao) return line === 1 ? 3 : 0; // 阳爻为老阳，阴爻为老阴
     return line === 1 ? 1 : 2; // 少阳 or 少阴
   });
   return result;

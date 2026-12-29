@@ -1,4 +1,5 @@
 import type { EarthlyBranch } from './constants';
+import { CHONG_MAP } from './constants';
 
 // 月建数字量化得分表
 // 行：月建（寅月=index0 ... 丑月=index11，即按地支顺序从寅开始）
@@ -29,14 +30,14 @@ const DAY_SCORE_RAW: number[][] = [
   [0,     -1,    +1,    +2,    -1,    +1,    +1,    -1,    0,     -2,    -1,    0   ], // 卯日
   [-1,    +1,    0,     0,     +2,    0,     0,     +1,    +1,    +2,    -2,    -1  ], // 辰日
   [0,     +1,    0,     0,     +1,    +2,    +1,    +1,    -1,    -1,    +1,    -2  ], // 巳日
-  [-2,    +1,    0,     +1,    +1,    +1,    +2,    +2,    -1,    +1,    +1,    0   ], // 午日
+  [-2,    +1,    0,     +1,    +1,    +1,    +2,    +2,    -1,    -1,    +1,    0   ], // 午日
   [-1,    -2,    0,     0,     +1,    0,     +0.5,  +2,    +1,    +1,    +1,    -1  ], // 未日
   [+1,    0,     -2,    -1,    0,     +0.5,  0,     0,     +2,    +1,    0,     +1  ], // 申日
   [+1,    0,     -1,    -2,    +0.5,  0,     0,     0,     +1,    +2,    +1,    +1  ], // 酉日
   [-1,    +1,    0,     0,     -2,    0,     0,     0,     +1,    +1,    +2,    -1  ], // 戌日
   [+1,    0,     +2,    +1,    -2,    -2,    -1,    0,     0,     0,     0,     +2  ], // 亥日
-  [+2,    +0.5,  +1,    +1,    +1,    0,     -2,    0,     0,     0,     0,     +1  ], // 子日
-  [-1,    +2,    0,     0,     +1,    0,     0,     -2,    0,     0,     +1,    -1  ], // 丑日
+  [+2,    +0.5,  +1,    +1,    +1,    -1,    -2,    0,     0,     0,     0,     +1  ], // 子日
+  [-1,    +2,    0,     0,     +1,    0,     0,     -2,    +1,    +1,    +1,    -1  ], // 丑日
 ];
 
 // 月建从"寅月"开始（地支寅=index2），按寅卯辰巳午未申酉戌亥子丑
@@ -56,16 +57,11 @@ export function getDayScore(yaoBranch: EarthlyBranch, dayBranch: EarthlyBranch):
   const row = DAY_ROW_ORDER.indexOf(dayBranch);
   const col = COL_ORDER.indexOf(yaoBranch);
   if (row === -1 || col === -1) return 0;
-  // 日辰本身（同地支）不在表里，直接算临日得分
+  // 日辰本身在矩阵中按临日处理（当前矩阵值为 +2）
   return DAY_SCORE_RAW[row][col];
 }
 
 // 判断该爻是否被日辰冲（用于暗动/日破判断，不从得分表，而是通过六冲关系）
 export function isDayChong(yaoBranch: EarthlyBranch, dayBranch: EarthlyBranch): boolean {
-  const row = DAY_ROW_ORDER.indexOf(dayBranch);
-  const col = COL_ORDER.indexOf(yaoBranch);
-  if (row === -1 || col === -1) return false;
-  // 日辰得分表中 -2 且对应的是六冲格
-  // 更可靠：直接用六冲关系
-  return false; // 由 constants 中 CHONG_MAP 处理
+  return CHONG_MAP[dayBranch] === yaoBranch;
 }
