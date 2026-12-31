@@ -107,6 +107,16 @@ src/
 > 部署到 Vercel 后，将实际域名回填到这里，例如：
 > `https://liuyao-lifa.vercel.app`
 
+## PWA 安装
+
+本项目支持渐进式网页应用（PWA），可以从浏览器安装到手机或桌面，支持独立窗口打开，并在网络短暂不可用时继续访问已加载的应用。
+
+- **Android Chrome**：打开线上地址后，使用菜单中的“安装应用”或“添加到主屏幕”。
+- **iPhone/iPad Safari**：点击分享按钮，选择“添加到主屏幕”。
+- **桌面 Chrome/Edge**：地址栏右侧出现安装图标时点击即可安装。
+
+PWA 资源由 `public/manifest.webmanifest`、`public/sw.js` 和 `public/icons/` 提供；GitHub Pages 与 Vercel 使用不同的基础路径，构建配置会自动适配。
+
 ## 部署
 
 项目已配置 [Vercel](https://vercel.com)（见 `vercel.json`）：

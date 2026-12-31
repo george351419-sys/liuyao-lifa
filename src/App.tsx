@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './index.css';
 import type { HexagramInput, HexagramResult } from './types';
 import { dateToGanzhi } from './lib/ganzhi';
@@ -12,6 +12,11 @@ import { JudgmentPanel } from './components/JudgmentPanel';
 import { HistoryView } from './components/HistoryView';
 
 type View = 'main' | 'history';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
 
 function formatDatetimeLocal(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -52,6 +57,27 @@ export default function App() {
   const [feedback, setFeedback] = useState('');
   const [accuracy, setAccuracy] = useState<import('./lib/historyStore').AccuracyMark | undefined>(undefined);
   const [savedToast, setSavedToast] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const onBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => setInstallPrompt(null);
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  async function handleInstall() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    setInstallPrompt(null);
+  }
 
   function handleSubmit(formInput: HexagramInput) {
     setLoading(true);
@@ -182,6 +208,16 @@ export default function App() {
           >
             历史记录
           </button>
+          {installPrompt && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={handleInstall}
+              style={{ fontSize: 12, padding: '6px 12px', color: 'var(--gold-mid)' }}
+            >
+              安装到桌面
+            </button>
+          )}
         </div>
 
         {/* 错误提示 */}
